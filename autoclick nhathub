@@ -1,0 +1,57 @@
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 200, 0, 180)
+Frame.Position = UDim2.new(0.5, -100, 0.5, -90)
+Frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+Frame.Draggable = true
+
+local TargetLabel = Instance.new("TextLabel", Frame)
+TargetLabel.Size = UDim2.new(0, 180, 0, 30); TargetLabel.Position = UDim2.new(0, 10, 0, 10)
+TargetLabel.Text = "Chưa chọn nút"
+
+local PickButton = Instance.new("TextButton", Frame)
+PickButton.Size = UDim2.new(0, 180, 0, 30); PickButton.Position = UDim2.new(0, 10, 0, 45)
+PickButton.Text = "Chọn Nút (Click vào nút trong game)"
+
+local ToggleButton = Instance.new("TextButton", Frame)
+ToggleButton.Size = UDim2.new(0, 180, 0, 40); ToggleButton.Position = UDim2.new(0, 10, 0, 80)
+ToggleButton.Text = "AutoClick: OFF"
+
+local SpeedInput = Instance.new("TextBox", Frame)
+SpeedInput.Size = UDim2.new(0, 180, 0, 30); SpeedInput.Position = UDim2.new(0, 10, 0, 130)
+SpeedInput.PlaceholderText = "Tốc độ (0.5 - 1.0s)"
+
+local targetButton = nil
+local isClicking = false
+local clickSpeed = 0.75
+
+-- Chức năng chọn nút
+PickButton.MouseButton1Click:Connect(function()
+    TargetLabel.Text = "Đang chọn... Click vào nút!"
+    local mouse = game.Players.LocalPlayer:GetMouse()
+    local connection
+    connection = mouse.Button1Down:Connect(function()
+        local target = mouse.Target
+        if target then
+            targetButton = target
+            TargetLabel.Text = "Đã chọn: " .. target.Name
+            connection:Disconnect()
+        end
+    end)
+end)
+
+-- Chức năng AutoClick
+ToggleButton.MouseButton1Click:Connect(function()
+    isClicking = not isClicking
+    ToggleButton.Text = isClicking and "AutoClick: ON" or "AutoClick: OFF"
+    
+    if isClicking and targetButton then
+        task.spawn(function()
+            while isClicking do
+                -- Giả lập nhấn vào vật thể đã chọn
+                game:GetService("VirtualInputManager"):MouseButton1Click(Vector2.new(targetButton.AbsolutePosition.X, targetButton.AbsolutePosition.Y))
+                task.wait(tonumber(SpeedInput.Text) or clickSpeed)
+            end
+        end)
+    end
+end)
